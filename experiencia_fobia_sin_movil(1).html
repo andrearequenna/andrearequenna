@@ -1,0 +1,1353 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siloria - Experiencia Inmersiva</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #050505;
+      --text-color: #e0e0e0;
+      --primary-color: #ffffff;
+      --accent-color: #333333;
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-story: 'Lora', serif;
+    }
+
+    * {
+      cursor: none !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-main);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: background-color 2s ease;
+    }
+
+    /* Logo Siloria */
+    #logo-container {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      z-index: 1000;
+      opacity: 0.8;
+      /* Aumentado drásticamente para mayor visibilidad */
+      transition: opacity 0.5s ease;
+      pointer-events: auto;
+    }
+
+    #logo-container:hover {
+      opacity: 1;
+    }
+
+    #logo-container img {
+      height: 35px;
+      /* Tamaño del logo reducido */
+      user-select: none;
+      pointer-events: none;
+      /* Asegura que el contenedor atrape el ratón, no la imagen */
+    }
+
+    /* Container Principal */
+    #game-container {
+      position: relative;
+      width: 85%;
+      max-width: 700px;
+      z-index: 10;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    /* Custom Cursor */
+    #custom-cursor {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background-color: rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, background-color 0.3s, border 0.3s, opacity 0.5s;
+      opacity: 0;
+    }
+
+    #custom-cursor.active {
+      opacity: 1;
+    }
+
+    #custom-cursor.hovering {
+      width: 45px;
+      height: 45px;
+      background-color: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    /* Text */
+    #story-text {
+      font-size: 1.35rem;
+      line-height: 1.8;
+      letter-spacing: 0.3px;
+      min-height: 120px;
+      font-family: var(--font-story);
+      font-weight: 300;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      margin-bottom: 20px;
+    }
+
+    .word {
+      opacity: 0;
+      display: inline-block;
+      animation: fadeInWord 0.8s ease forwards;
+      margin-right: 0.25em;
+    }
+
+    @keyframes fadeInWord {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+        filter: blur(2px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0px);
+      }
+    }
+
+    /* Choices */
+    #choices-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 16px 24px;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      font-family: var(--font-main);
+      cursor: pointer;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 450px;
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .choice-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Intro Screen */
+    #intro-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-color);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1s ease;
+    }
+
+    #intro-screen h1 {
+      font-weight: 300;
+      letter-spacing: 8px;
+      margin-bottom: 20px;
+      font-size: 3rem;
+      text-transform: uppercase;
+      font-family: var(--font-story);
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    #intro-screen p {
+      color: #a0a0a0;
+      margin-bottom: 50px;
+      font-size: 1rem;
+      max-width: 450px;
+      text-align: center;
+      line-height: 1.6;
+      letter-spacing: 0.5px;
+    }
+
+    #tutorial-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 20px 30px;
+      max-width: 500px;
+      margin-bottom: 40px;
+      text-align: left;
+      backdrop-filter: blur(10px);
+    }
+
+    #intro-screen #tutorial-box p {
+      margin: 0 0 15px 0;
+      color: #fff;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    #tutorial-box ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #a0a0a0;
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    #tutorial-box li {
+      margin-bottom: 10px;
+    }
+
+    #tutorial-box li strong {
+      color: #e0e0e0;
+    }
+
+    #start-btn {
+      padding: 16px 45px;
+      background: linear-gradient(135deg, #ffffff 0%, #d0d0d0 100%);
+      color: #000000;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 30px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: all 0.4s ease;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    #start-btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Anxiety Effects */
+    .anxiety-mid #story-text {
+      filter: blur(0.8px);
+      animation: slight-shake 2s infinite;
+    }
+
+    .anxiety-high {
+      background-color: #0d0202;
+      /* Tono rojizo más sutil */
+    }
+
+    .anxiety-high #story-text {
+      filter: blur(1.5px);
+      text-shadow: 1.5px 0 rgba(255, 0, 0, 0.3), -1.5px 0 rgba(0, 0, 255, 0.3);
+      /* Distorsión mucho más suave */
+      animation: hard-shake 0.3s infinite;
+      /* Tiembla más lento */
+    }
+
+    .anxiety-high .choice-btn {
+      animation: slight-shake 0.5s infinite reverse;
+      opacity: 0.7;
+      border-color: rgba(255, 0, 0, 0.6);
+    }
+
+    .anxiety-high .choice-btn:hover {
+      background: #6a0000;
+      color: white;
+      border-color: red;
+    }
+
+    @keyframes slight-shake {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      25% {
+        transform: translate(1px, 1px);
+      }
+
+      /* Movimiento reducido */
+      50% {
+        transform: translate(0, 0);
+      }
+
+      75% {
+        transform: translate(-1px, 0);
+      }
+
+      100% {
+        transform: translate(0, 0);
+      }
+    }
+
+    @keyframes hard-shake {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      20% {
+        transform: translate(-2px, 1px);
+      }
+
+      /* Sacudida más contenida */
+      40% {
+        transform: translate(2px, -1px);
+      }
+
+      60% {
+        transform: translate(-1px, 2px);
+      }
+
+      80% {
+        transform: translate(1px, -2px);
+      }
+
+      100% {
+        transform: translate(0, 0);
+      }
+    }
+
+    /* Intrusive Thoughts */
+    #intrusive-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .thought {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.3);
+      /* Hecho mucho más visible */
+      font-size: 1.5rem;
+      font-weight: 800;
+      white-space: nowrap;
+      animation: fade-in-out 4s forwards;
+      opacity: 0;
+      letter-spacing: -1px;
+      font-family: var(--font-main);
+      pointer-events: auto;
+    }
+
+    @keyframes fade-in-out {
+      0% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      10% {
+        opacity: 0.6;
+        transform: scale(1);
+      }
+
+      90% {
+        opacity: 0.6;
+        transform: scale(1.02);
+      }
+
+      100% {
+        opacity: 0;
+        transform: scale(1.05);
+      }
+    }
+
+    .thought-high {
+      color: rgba(255, 60, 60, 0.5);
+      /* Color de alerta más visible */
+      font-size: 2rem;
+      animation: flash 0.6s forwards;
+      z-index: 20;
+    }
+
+    @keyframes flash {
+      0% {
+        opacity: 0;
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(2deg);
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* VFX Overlays */
+    #vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.8) 100%);
+      z-index: 20;
+      transition: opacity 1s ease, background 1s ease;
+      opacity: 0;
+    }
+
+    .anxiety-mid #vignette {
+      opacity: 0.3;
+      animation: vignette-pulse 0.8s infinite;
+    }
+
+    .anxiety-high #vignette {
+      opacity: 0.7;
+      background: radial-gradient(circle, transparent 35%, rgba(5, 0, 0, 0.85) 100%);
+      animation: vignette-pulse-high 0.5s infinite;
+    }
+
+    @keyframes vignette-pulse {
+      0% {
+        opacity: 0.3;
+      }
+
+      15% {
+        opacity: 0.6;
+      }
+
+      100% {
+        opacity: 0.3;
+      }
+    }
+
+    @keyframes vignette-pulse-high {
+      0% {
+        opacity: 0.6;
+      }
+
+      15% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0.6;
+      }
+    }
+
+    /* Anxiety Meter */
+    #anxiety-meter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 6px;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.6);
+      z-index: 10000;
+      transition: width 0.5s ease, background-color 0.5s ease, box-shadow 0.5s ease;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+      border-bottom-right-radius: 4px;
+    }
+
+    .anxiety-mid #anxiety-meter {
+      background: rgba(255, 100, 0, 0.9);
+      box-shadow: 0 0 15px rgba(255, 100, 0, 0.8), 0 0 5px rgba(255, 100, 0, 0.5);
+    }
+
+    .anxiety-high #anxiety-meter {
+      background: rgba(255, 0, 0, 1);
+      box-shadow: 0 0 20px rgba(255, 0, 0, 1), 0 0 10px rgba(255, 0, 0, 0.8);
+      animation: slight-shake 0.2s infinite;
+    }
+
+    #anxiety-label {
+      position: fixed;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 3px;
+      font-weight: 600;
+      z-index: 10000;
+      pointer-events: none;
+      transition: color 0.5s ease, opacity 0.5s ease;
+    }
+
+    .anxiety-mid #anxiety-label {
+      color: rgba(255, 100, 0, 0.9);
+    }
+
+    .anxiety-high #anxiety-label {
+      color: rgba(255, 0, 0, 1);
+      animation: slight-shake 0.2s infinite;
+    }
+
+    /* Cursor Nervioso */
+    .anxiety-high #custom-cursor {
+      animation: cursor-shake 0.1s infinite;
+    }
+
+    @keyframes cursor-shake {
+      0% {
+        margin-left: 0px;
+        margin-top: 0px;
+      }
+
+      25% {
+        margin-left: 2px;
+        margin-top: -2px;
+      }
+
+      50% {
+        margin-left: -2px;
+        margin-top: 1px;
+      }
+
+      75% {
+        margin-left: 1px;
+        margin-top: 2px;
+      }
+
+      100% {
+        margin-left: 0px;
+        margin-top: 0px;
+      }
+    }
+
+    /* Endings styling */
+    .ending-screen #choices-container {
+      display: none;
+    }
+
+    .ending-screen #story-text {
+      font-size: 1.4rem;
+      color: #999;
+      animation: none;
+      filter: none;
+      text-shadow: none;
+    }
+
+    .ending-panic {
+      background-color: #000;
+    }
+
+    .ending-panic #story-text {
+      color: #fff;
+    }
+
+    .fade-in {
+      animation: fadeIn 1.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .scene-stats {
+      margin-top: 40px;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 4px solid var(--text-color);
+      font-family: var(--font-main);
+      font-size: 1rem;
+      line-height: 1.6;
+      letter-spacing: 0.5px;
+      text-align: left;
+      color: #ccc;
+    }
+
+    .scene-stats strong {
+      color: #fff;
+      font-size: 1.1rem;
+      display: block;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Mobile Phone Shield */
+    #phone-shield-container {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      animation: fadeIn 2s ease forwards;
+      animation-delay: 1s;
+    }
+
+    #phone-shield {
+      width: 40px;
+      height: 70px;
+      background: #111;
+      border: 2px solid #333;
+      border-radius: 6px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      pointer-events: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    #phone-shield:hover {
+      transform: translateY(-4px);
+      border-color: #555;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+
+    .phone-screen-inner {
+      width: 80%;
+      height: 85%;
+      background: #000;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .battery-container {
+      width: 80%;
+      height: 3px;
+      background: #333;
+      margin-bottom: 6px;
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    #phone-battery {
+      width: 100%;
+      height: 100%;
+      background: #4caf50;
+      transition: width 0.2s linear, background 0.3s ease;
+    }
+
+    .scroll-line {
+      width: 60%;
+      height: 2px;
+      background: #222;
+      margin-bottom: 4px;
+      border-radius: 1px;
+      transition: background 0.3s ease;
+    }
+
+    #phone-shield:hover .scroll-line {
+      background: #555;
+    }
+
+    .phone-text {
+      margin-top: 10px;
+      font-size: 0.65rem;
+      color: #555;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.3s ease;
+    }
+
+    #phone-shield:hover+.phone-text {
+      color: #aaa;
+    }
+
+    /* Background Image System */
+    #bg-image {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 110%;
+      /* Un poco más grande para permitir movimiento */
+      height: 110%;
+      z-index: 0;
+      background-size: cover;
+      background-position: 50% 50%;
+      filter: brightness(0.3) blur(2px);
+      /* Reducido drásticamente el brillo para mejorar legibilidad */
+      transition: background-image 2s ease-in-out, filter 2s ease, opacity 2s ease, background-position 0.2s ease-out;
+      pointer-events: none;
+      animation: bg-breathing 15s ease-in-out infinite;
+      /* Efecto respiración constante */
+      margin-left: -5%;
+      margin-top: -5%;
+      opacity: 0.8;
+      /* Añadida transparencia ligera para fundirlo más con el negro de fondo */
+    }
+
+    .anxiety-mid #bg-image {
+      filter: brightness(0.25) blur(3px);
+      animation: bg-breathing 8s ease-in-out infinite, bg-sway 10s ease-in-out infinite;
+    }
+
+    .anxiety-high #bg-image {
+      filter: brightness(0.2) blur(5px) saturate(1.2);
+      animation: bg-breathing 4s ease-in-out infinite, bg-glitch 5s infinite;
+    }
+
+    .ending-screen #bg-image {
+      opacity: 0;
+      /* Fundido a negro total para los finales */
+    }
+
+
+    @keyframes bg-breathing {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.05);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes bg-sway {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      33% {
+        transform: translate(10px, 5px);
+      }
+
+      66% {
+        transform: translate(-5px, 10px);
+      }
+
+      100% {
+        transform: translate(0, 0);
+      }
+    }
+
+    @keyframes bg-glitch {
+      0% {
+        opacity: 1;
+      }
+
+      95% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      96% {
+        opacity: 0.5;
+        transform: translateX(5px);
+      }
+
+      97% {
+        opacity: 0.9;
+        transform: translateX(-4px);
+      }
+
+      98% {
+        opacity: 0.6;
+        transform: translateY(3px);
+      }
+
+      99% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+
+
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+      #intro-screen h1 {
+        font-size: 2rem;
+        letter-spacing: 4px;
+      }
+
+      #intro-screen p {
+        font-size: 0.9rem;
+        padding: 0 20px;
+      }
+
+      #game-container {
+        width: 92%;
+        gap: 25px;
+      }
+
+      #story-text {
+        font-size: 1.15rem;
+        line-height: 1.6;
+        min-height: 100px;
+      }
+
+      .choice-btn {
+        padding: 12px 16px;
+        font-size: 0.95rem;
+      }
+
+      /* Restaurar cursor nativo en móviles y ocultar el personalizado */
+      * {
+        cursor: auto !important;
+      }
+
+      #custom-cursor {
+        display: none !important;
+      }
+
+      /* Ajustar tamaño de pensamientos intrusivos */
+      .thought {
+        font-size: 1.1rem;
+      }
+
+      .thought-high {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Anxiety Meter -->
+  <div id="anxiety-meter"></div>
+  <div id="anxiety-label">SOBRECARGA SENSORIAL</div>
+
+  <!-- Custom Cursor -->
+  <div id="custom-cursor"></div>
+
+  <!-- Integración del Logo Siloria -->
+  <div id="logo-container">
+    <img
+      src="data:image/png;base64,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"
+      alt="Siloria Logo" id="siloria-logo">
+  </div>
+
+  <div id="bg-image"></div>
+  <div id="vignette"></div>
+  <div id="intrusive-container"></div>
+
+  <div id="intro-screen">
+    <h1>FOBIA SOCIAL</h1>
+    <p>Una experiencia inmersiva interactiva.</p>
+
+    <div id="tutorial-box">
+      <p><strong>CÓMO SOBREVIVIR</strong></p>
+      <ul>
+        <li><strong>Sobrecarga:</strong> La barra superior medirá tu nivel de ansiedad. Las interacciones sociales y el
+          entorno la harán subir o bajar.</li>
+        <li><strong>Pensamientos:</strong> Aparecerán pensamientos negativos. Pasa el cursor por encima de ellos
+          rápidamente para intentar disiparlos antes de que te abrumen.</li>
+        <li><strong>Inmersión:</strong> Es altamente recomendable el uso de auriculares para sentir el efecto del pulso
+          y la respiración.</li>
+      </ul>
+    </div>
+
+    <button id="start-btn">Entrar a la fiesta</button>
+  </div>
+
+  <div id="game-container" style="display: none;">
+    <div id="story-text"></div>
+    <div id="choices-container"></div>
+
+    </div>
+
+  <script>
+    // Narrativa y Estado
+    let anxietyLevel = 0;
+    let audioContext;
+    let heartbeatGain;
+    let heartbeatInterval;
+    let intrusiveInterval;
+
+    const thoughts = [
+      "Todos te miran", "Estás haciendo el ridículo", "Vete de aquí",
+      "¿Por qué viniste?", "No encajas", "Se están riendo de ti",
+      "Te ves fatal", "Estorbas", "No sabes qué decir", "Cállate",
+      "Te van a juzgar", "Estás sudando", "Respira mal", "Eres raro",
+      "Incomodas", "Márchate ya", "No hables", "Mírate", "Silencio",
+      "Qué vergüenza", "Nadie te quiere aquí", "Fracaso", "Peligro",
+      "No puedes respirar", "Se dan cuenta", "Huye", "Cobarde"
+    ];
+
+    const storyData = {
+      puerta: {
+        text: "Estás frente a la puerta del piso. Escuchas la música amortiguada y risas desde adentro. Llevas 10 minutos paralizado en el pasillo, con la mano cerca del timbre.",
+        image: "assets/doorbell.jpg",
+        choices: [
+          { text: "Tocar el timbre inmediatamente.", next: "recibidor", anxiety: 10 },
+          { text: "Mirar el móvil y fingir que respondes un mensaje para ganar tiempo.", next: "recibidor_retraso", anxiety: 20 },
+          { text: "Dar media vuelta y volver a casa.", next: "final_evitacion", anxiety: 0 }
+        ]
+      },
+      recibidor_retraso: {
+        text: "Miras la pantalla apagada de tu móvil. El tiempo pasa. Una voz en tu cabeza te dice que si alguien sale ahora, te verá haciendo el idiota en el pasillo. Finalmente, alguien abre la puerta para salir y te quedas expuesto.",
+        image: "assets/doorbell.jpg",
+        choices: [
+          { text: "Entrar rápidamente agachando la cabeza.", next: "interaccion", anxiety: 20 },
+          { text: "Murmurar un 'hola' y quedarte pegado a la pared.", next: "interaccion_aislado", anxiety: 30 }
+        ]
+      },
+      recibidor: {
+        text: "Entras. El anfitrión te saluda de lejos pero está en medio de una conversación animada. Hay unas 15 personas repartidas en el salón. No conoces absolutamente a nadie.",
+        image: "assets/party_room.jpg",
+        choices: [
+          { text: "Acercarte al grupo del anfitrión e interrumpir para saludar.", next: "interaccion", anxiety: 30 },
+          { text: "Ir directo a la cocina para servirte algo de beber y parecer ocupado.", next: "interaccion", anxiety: 15 },
+          { text: "Quedarte pegado a la pared esperando a que alguien se acerque a ti.", next: "interaccion_aislado", anxiety: 40 }
+        ]
+      },
+      interaccion_aislado: {
+        text: "Pasan los minutos. Nadie se acerca. Te sientes como un mueble más, pero estás convencido de que todos notan tu incomodidad. De repente, alguien se te acerca y te pregunta si estás bien.",
+        image: "assets/pov_party.jpg",
+        choices: [
+          { text: "Decir 'sí, claro' secamente y mirar hacia otro lado.", next: "climax", anxiety: 20 },
+          { text: "Intentar iniciar una conversación sobre la fiesta.", next: "climax", anxiety: 40 },
+          { text: "Decir que vas al baño y huir.", next: "bano", anxiety: 0 }
+        ]
+      },
+      interaccion: {
+        text: "Terminas en un pequeño círculo de personas. Están hablando de una película que has visto. De repente, alguien se gira hacia ti, te señala y pregunta: '¿Y tú qué opinas?'. Se hace el silencio. Sientes el peso de todas las miradas.",
+        image: "assets/judgmental_faces.jpg",
+        choices: [
+          { text: "Dar una respuesta corta y genérica, apartando la mirada.", next: "climax", anxiety: 20 },
+          { text: "Intentar hacer un comentario elaborado o una broma.", next: "climax_falla", anxiety: 40 },
+          { text: "Murmurar una excusa sin sentido y huir al baño.", next: "bano", anxiety: 0 }
+        ]
+      },
+      climax_falla: {
+        text: "Intentas hablar, pero la mente se te queda en blanco a mitad de la frase. Tartamudeas. Alguien tose incómodamente. Sientes que la cara te arde.",
+        image: "assets/judgmental_faces.jpg",
+        choices: [
+          { text: "Disculparte e irte de la fiesta inmediatamente.", next: "final_evitacion", anxiety: 0 },
+          { text: "Intentar arreglarlo cambiando de tema rápidamente.", next: "climax", anxiety: 30 },
+          { text: "Quedarte callado, paralizado.", next: "final_panico", anxiety: 50 }
+        ]
+      },
+      bano: {
+        text: "Te encierras en el baño. El sonido de la fiesta llega amortiguado. Te miras al espejo; estás pálido y respiras muy rápido. Este es tu único refugio seguro.",
+        image: "assets/bathroom_sketch.jpg",
+        choices: [
+          { text: "Lavarte la cara, hacer respiraciones profundas e intentar volver a salir.", next: "final_resistencia", anxiety: -20 },
+          { text: "Quedarte aquí escondido esperando a que se haga tarde.", next: "final_panico", anxiety: 40 },
+          { text: "Escapar por la puerta principal sin despedirte de nadie.", next: "final_evitacion", anxiety: 0 }
+        ]
+      },
+      climax: {
+        text: "La ansiedad te oprime el pecho. Escuchas una carcajada muy fuerte del grupo de al lado y tu cerebro te convence instantáneamente de que se están riendo de ti. La habitación parece hacerse más pequeña.",
+        image: "assets/speed_panic.jpg",
+        choices: [
+          { text: "Aplicar técnica de enraizamiento (respirar, contar 5 cosas que ves).", next: "final_resistencia", anxiety: -30 },
+          { text: "Inventar una emergencia familiar y salir de la casa corriendo.", next: "final_evitacion", anxiety: 0 },
+          { text: "Quedarte paralizado en el sitio, intentando aguantar el tipo mientras todo da vueltas.", next: "final_panico", anxiety: 40 }
+        ]
+      },
+      final_evitacion: {
+        text: "Sales corriendo. La ansiedad desaparece de golpe al cruzar la puerta, dejándote una mezcla de alivio inmediato y una profunda sensación de culpa mientras caminas a casa.",
+        image: "assets/exit_door.jpg",
+        stats: "<strong>Perfil: Evitativo (Aprox. 45% de los casos)</strong> Tu principal mecanismo de defensa es la huida. Escapar proporciona un alivio inmediato que resulta adictivo para el cerebro, pero a largo plazo refuerza el miedo, haciendo que la próxima interacción social se perciba como aún más amenazante.",
+        choices: []
+      },
+      final_panico: {
+        text: "La ansiedad te desborda por completo. El pecho se comprime y la vista se te nubla. Sufres un ataque de pánico en medio del salón.",
+        image: "assets/speed_panic.jpg",
+        stats: "<strong>Perfil: Colapso por Exposición (Aprox. 20% de los casos)</strong> Al forzarte a soportar la situación sin aplicar herramientas de regulación emocional, tu sistema nervioso se ha sobrecargado por completo. Este tipo de experiencia severa suele generar un trauma condicionado y aumentar la fobia anticipatoria para futuros eventos.",
+        choices: []
+      },
+      final_resistencia: {
+        text: "Logras quedarte usando técnicas de afrontamiento. Aunque la ansiedad no desaparece y tus manos siguen frías, la tormenta mental empieza a amainar. Sobreviviste.",
+        image: "assets/party_room.jpg",
+        stats: "<strong>Perfil: Resistente / Enmascarador (Aprox. 35% de los casos)</strong> Logras mantener la compostura externa mientras internamente libras una batalla agotadora. Aunque requiere un inmenso gasto de energía (conocido como resaca social), es el primer paso vital hacia la habituación y la superación de la fobia.",
+        choices: []
+      }
+    };
+
+    // Generación de Audio Procedural (Web Audio API)
+    function initAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      audioContext = new AudioContext();
+
+      // Heartbeat setup
+      heartbeatGain = audioContext.createGain();
+      heartbeatGain.connect(audioContext.destination);
+      heartbeatGain.gain.value = 0;
+    }
+
+    function playHoverSound() {
+      if (!audioContext) return;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1200, audioContext.currentTime); // Tono agudo y limpio
+      gain.gain.setValueAtTime(0, audioContext.currentTime);
+      gain.gain.linearRampToValueAtTime(0.05, audioContext.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start();
+      osc.stop(audioContext.currentTime + 0.05); // Sonido muy corto, tipo 'tick' o campanilla suave
+    }
+
+    function playClickSound() {
+      if (!audioContext) return;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(60, audioContext.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(20, audioContext.currentTime + 0.3);
+      gain.gain.setValueAtTime(0, audioContext.currentTime);
+      gain.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start();
+      osc.stop(audioContext.currentTime + 0.5);
+    }
+
+    function playHeartbeat() {
+      if (!audioContext) return;
+      const osc = audioContext.createOscillator();
+      const osc2 = audioContext.createOscillator(); // Añadido para hacer que suene en altavoces de móvil/portátil
+      const env = audioContext.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(50, audioContext.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+      osc2.type = 'square';
+      osc2.frequency.setValueAtTime(50, audioContext.currentTime);
+      osc2.frequency.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+      const filter = audioContext.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 150; // Filtro bajo para que la onda cuadrada suene gruesa
+
+      env.gain.setValueAtTime(0, audioContext.currentTime);
+      env.gain.linearRampToValueAtTime(1.5, audioContext.currentTime + 0.05); // Pico de volumen mucho más alto
+      env.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+      osc.connect(env);
+      osc2.connect(filter);
+      filter.connect(env);
+      env.connect(heartbeatGain);
+
+      osc.start();
+      osc2.start();
+      osc.stop(audioContext.currentTime + 0.6);
+      osc2.stop(audioContext.currentTime + 0.6);
+    }
+
+    function updateAnxietyEffects() {
+      document.body.className = '';
+      document.getElementById('anxiety-meter').style.width = anxietyLevel + '%';
+
+      // Limpiar intervalos
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      if (intrusiveInterval) clearInterval(intrusiveInterval);
+
+      if (anxietyLevel >= 30 && anxietyLevel < 70) {
+        // Nivel Medio
+        document.body.classList.add('anxiety-mid');
+        if (audioContext) {
+          heartbeatGain.gain.value = 0.5; // Volumen suavizado
+          heartbeatInterval = setInterval(playHeartbeat, 800); // Latido pausado
+        }
+        startIntrusiveThoughts(1200); // Pensamientos más frecuentes
+      } else if (anxietyLevel >= 70) {
+        // Nivel Alto
+        document.body.classList.add('anxiety-high');
+        if (audioContext) {
+          heartbeatGain.gain.value = 1.2; // Volumen presente pero no saturado
+          heartbeatInterval = setInterval(playHeartbeat, 500); // Ritmo rápido pero no extremo
+        }
+        startIntrusiveThoughts(300); // Pensamientos constantes (cada 300ms)
+      } else {
+        // Nivel Bajo / Finales
+        if (audioContext) {
+          heartbeatGain.gain.value = 0;
+        }
+      }
+    }
+
+    function spawnThought() {
+      const container = document.getElementById('intrusive-container');
+      const span = document.createElement('span');
+      span.innerText = thoughts[Math.floor(Math.random() * thoughts.length)];
+      span.className = anxietyLevel >= 70 ? 'thought thought-high' : 'thought';
+
+      // Posición aleatoria evitando el centro exacto donde está el texto
+      const isLeft = Math.random() > 0.5;
+      const isTop = Math.random() > 0.5;
+      span.style.top = (isTop ? Math.random() * 30 : 70 + Math.random() * 20) + '%';
+      span.style.left = (isLeft ? Math.random() * 30 : 60 + Math.random() * 30) + '%';
+
+      span.onmouseover = () => {
+        span.style.animation = 'none';
+        span.style.transition = 'all 0.2s ease-out';
+        span.style.opacity = '0';
+        span.style.transform = 'scale(1.5) translateY(-20px)';
+        span.style.filter = 'blur(4px)';
+        setTimeout(() => span.remove(), 200);
+      };
+
+      container.appendChild(span);
+
+      setTimeout(() => {
+        span.remove();
+      }, anxietyLevel >= 70 ? 400 : 3500);
+    }
+
+    function startIntrusiveThoughts(speed) {
+      intrusiveInterval = setInterval(spawnThought, speed);
+    }
+
+    function renderScene(sceneId) {
+      const scene = storyData[sceneId];
+      const textEl = document.getElementById('story-text');
+      const choicesEl = document.getElementById('choices-container');
+
+      // Animación suave de texto progresiva (Typewriter)
+      textEl.innerHTML = '';
+      const words = scene.text.split(' ');
+      words.forEach((word, index) => {
+        const span = document.createElement('span');
+        span.className = 'word';
+        span.innerText = word;
+        span.style.animationDelay = `${index * 0.05}s`;
+        textEl.appendChild(span);
+      });
+
+      if (scene.stats) {
+        const statsDiv = document.createElement('div');
+        statsDiv.className = 'scene-stats';
+        statsDiv.innerHTML = scene.stats;
+        statsDiv.style.opacity = '0';
+        statsDiv.style.animation = 'fadeIn 2s ease forwards';
+        statsDiv.style.animationDelay = `${(words.length * 0.05) + 1}s`;
+        textEl.appendChild(statsDiv);
+      }
+
+      choicesEl.innerHTML = '';
+
+      // Actualizar imagen de fondo
+      if (scene.image) {
+        document.getElementById('bg-image').style.backgroundImage = `url('${scene.image}')`;
+      }
+
+      if (scene.choices.length === 0) {
+        // Pantalla de Final
+        document.body.classList.add('ending-screen');
+        
+        if (heartbeatInterval) clearInterval(heartbeatInterval);
+        if (intrusiveInterval) clearInterval(intrusiveInterval);
+        document.getElementById('intrusive-container').innerHTML = '';
+
+        // Si es final de pánico, añadir pitido (tinnitus)
+        if (sceneId === 'final_panico') {
+          document.body.classList.add('ending-panic');
+          if (audioContext) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.frequency.value = 7500;
+            gain.gain.setValueAtTime(0, audioContext.currentTime);
+            gain.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 4);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            osc.stop(audioContext.currentTime + 4);
+          }
+        }
+        return;
+      } else {
+        
+      }
+
+      scene.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerText = choice.text;
+        btn.onmouseenter = () => {
+          playHoverSound();
+          document.getElementById('custom-cursor').classList.add('hovering');
+        };
+        btn.onmouseleave = () => {
+          document.getElementById('custom-cursor').classList.remove('hovering');
+        };
+        btn.onclick = () => {
+          playClickSound();
+          document.getElementById('custom-cursor').classList.remove('hovering');
+          anxietyLevel += choice.anxiety;
+          if (anxietyLevel < 0) anxietyLevel = 0;
+          if (anxietyLevel > 100) anxietyLevel = 100;
+          updateAnxietyEffects();
+          renderScene(choice.next);
+        };
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    // Inicialización de la experiencia
+    let cursorTimeout;
+    const cursor = document.getElementById('custom-cursor');
+    const bgImage = document.getElementById('bg-image');
+    const logo = document.getElementById('logo-container');
+
+    logo.addEventListener('mouseenter', () => {
+      cursor.style.display = 'none';
+    });
+
+    logo.addEventListener('mouseleave', () => {
+      cursor.style.display = 'block';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      cursor.classList.add('active');
+
+      // Parallax interactivo de fondo
+      const x = 50 + (e.clientX / window.innerWidth - 0.5) * 6; // Rango de movimiento
+      const y = 50 + (e.clientY / window.innerHeight - 0.5) * 6;
+      bgImage.style.backgroundPosition = `${x}% ${y}%`;
+
+      clearTimeout(cursorTimeout);
+      cursorTimeout = setTimeout(() => {
+        cursor.classList.remove('active');
+      }, 2000); // Ocultar después de 2 seg de inactividad
+    });
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      initAudio();
+      document.getElementById('intro-screen').style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('intro-screen').style.display = 'none';
+        document.getElementById('game-container').style.display = 'flex';
+        document.getElementById('game-container').style.flexDirection = 'column';
+        renderScene('puerta');
+      }, 1000);
+    });
+
+    // Lógica del móvil (Evasión)
+    const phoneShield = document.getElementById('phone-shield');
+    const phoneBattery = document.getElementById('phone-battery');
+    let phoneInterval;
+    let reboundInterval;
+    let evasionBattery = 100;
+    let anxietyBeforeEvasion = 0;
+
+    const stopRebound = () => {
+      clearInterval(reboundInterval);
+    };
+
+    const startEvading = () => {
+      if (evasionBattery <= 0) return;
+      stopRebound(); // Cancelar rebote si estaba activo
+      phoneInterval = setInterval(() => {
+        anxietyLevel -= 1;
+        if (anxietyLevel < 0) anxietyLevel = 0;
+        updateAnxietyEffects();
+
+        // Agotar batería
+        evasionBattery -= 2;
+        if (evasionBattery <= 0) {
+          evasionBattery = 0;
+          stopEvading();
+          phoneShield.style.filter = 'brightness(0.3)';
+          phoneShield.style.cursor = 'not-allowed';
+          document.querySelector('.phone-text').innerText = 'Batería social agotada';
+        }
+
+        // Actualizar UI de la batería
+        phoneBattery.style.width = `${evasionBattery}%`;
+        if (evasionBattery < 40 && evasionBattery >= 15) phoneBattery.style.background = '#ffaa00';
+        if (evasionBattery < 15) phoneBattery.style.background = '#ff0000';
+
+      }, 250);
+    };
+
+    const stopEvading = () => {
+      clearInterval(phoneInterval);
+    };
+
+    const startRebound = (targetLevel) => {
+      stopRebound();
+      reboundInterval = setInterval(() => {
+        if (anxietyLevel >= targetLevel) {
+          stopRebound();
+          return;
+        }
+        anxietyLevel += 0.5;
+        if (anxietyLevel > 100) anxietyLevel = 100;
+        updateAnxietyEffects();
+      }, 400);
+    };
+
+    phoneShield.addEventListener('mouseenter', () => {
+      if (evasionBattery <= 0) return;
+      anxietyBeforeEvasion = anxietyLevel; // Guardar nivel actual
+      cursor.style.display = 'none';
+      startEvading();
+    });
+
+    phoneShield.addEventListener('mouseleave', () => {
+      cursor.style.display = 'block';
+      stopEvading();
+      startRebound(anxietyBeforeEvasion); // Volver lentamente al nivel anterior
+    });
+
+    phoneShield.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      anxietyBeforeEvasion = anxietyLevel;
+      startEvading();
+    }, { passive: false });
+
+    phoneShield.addEventListener('touchend', () => {
+      stopEvading();
+      startRebound(anxietyBeforeEvasion);
+    });
+
+  </script>
+</body>
+
+</html>
